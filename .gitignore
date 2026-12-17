@@ -159,5 +159,4 @@ vite.config.ts.timestamp-*
 # Visual Studio Code
 .vscode/
 
-config.json
 .env
