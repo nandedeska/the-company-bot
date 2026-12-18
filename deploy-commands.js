@@ -2,6 +2,7 @@ const { REST, Routes } = require('discord.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const commands = [];
+let devOnlyCommandsCount = 0;
 // Grab all the command folders from the commands directory you created earlier
 const foldersPath = path.join(__dirname, 'commands');
 const commandFolders = fs.readdirSync(foldersPath);
@@ -17,6 +18,9 @@ for (const folder of commandFolders) {
 			console.log(`[WARNING] The command at ${filePath} is missing the required "data" property.`);
 		} else if (!('execute' in command)) {
 			console.log(`[WARNING] The command at ${filePath} is missing the required "execute" property.`);
+		} else if ('devOnly' in command && process.env.BUILD == "PROD") {
+			console.log(`[SKIP] Skipped development-only command at ${filePath}.`);
+			devOnlyCommandsCount++;
 		} else {
 			commands.push(command.data.toJSON());
 		}
@@ -37,7 +41,11 @@ const rest = new REST().setToken(process.env.TOKEN);
 		} else {
 			const clientId = process.env.PROD_CLIENT_ID;
 			const data = await rest.put(Routes.applicationGuildCommands(clientId), { body: commands });
-			console.log(`PROD: Successfully reloaded ${data.length} application (/) commands.`);
+			if (devOnlyCommandsCount > 0) {
+				console.log(`PROD: Successfully reloaded ${data.length} application (/) commands. Skipped ${devOnlyCommandsCount} development-only commands.`);
+			} else {
+				console.log(`PROD: Successfully reloaded ${data.length} application (/) commands.`);
+			}
 		}
 	} catch (error) {
 		// And of course, make sure you catch and log any errors!
