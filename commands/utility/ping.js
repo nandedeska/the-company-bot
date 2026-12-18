@@ -6,4 +6,8 @@ async function execute(interaction) {
 	await interaction.reply(`<@${interaction.user.id}> Pong!`);
 }
 
-module.exports = { data, execute };
+module.exports = { 
+	cooldownSeconds: 5,
+	data, 
+	execute 
+};
