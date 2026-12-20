@@ -2,7 +2,7 @@ const { SlashCommandBuilder } = require('discord.js');
 
 const data = new SlashCommandBuilder()
 	.setName("reload")
-	.setDescription("Reloads a command.")
+	.setDescription("Reload a command.")
 	.addStringOption((option) => option.setName('command').setDescription("The command to reload.").setRequired(true))
 
 async function execute(interaction) {
