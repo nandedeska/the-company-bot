@@ -8,6 +8,7 @@ async function execute(interaction) {
 
 module.exports = { 
 	cooldownSeconds: 5,
+	devOnly: true,
 	data, 
 	execute 
 };
