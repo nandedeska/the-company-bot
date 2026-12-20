@@ -1,4 +1,6 @@
 const { SlashCommandBuilder } = require('discord.js');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const data = new SlashCommandBuilder()
 	.setName("reload")
@@ -13,10 +15,18 @@ async function execute(interaction) {
 		return interaction.reply(`There is no command with name \`${commandName}\`!`);
 	}
 
-	delete require.cache[require.resolve(`./${command.data.name}.js`)];
+	const rootPath = process.cwd();
+	const commandFolderPath = path.join(rootPath, 'commands');
+	const commandPath = fs.readdirSync(commandFolderPath, { recursive: true })
+		.find((file) => path.basename(file) === `${commandName}.js`);
+	const filePath = path.join(commandFolderPath, commandPath);
+	delete require.cache[require.resolve(filePath)];
 
 	try {
-		const newCommand = require(`./${command.data.name}.js`);
+		const newCommandPath = fs.readdirSync(commandFolderPath, { recursive: true })
+			.find((file) => path.basename(file) === `${commandName}.js`);
+		const newFilePath = path.join(commandFolderPath, newCommandPath);
+		const newCommand = require(newFilePath);
 		interaction.client.commands.set(newCommand.data.name, newCommand);
 		await interaction.reply(`Command \`${newCommand.data.name}\` was reloaded!`);
 	} catch (error) {

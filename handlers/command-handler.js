@@ -10,34 +10,29 @@ function loadCommands(client) {
 	client.commands = new Collection();
 	client.cooldowns = new Collection();
 
-	const rootPath = path.dirname(__dirname);
-	const foldersPath = path.join(rootPath, 'commands');
-	const commandFolders = fs.readdirSync(foldersPath);
-
-	for (const folder of commandFolders) {
-		const commandsPath = path.join(foldersPath, folder);
-		const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
-		for (const file of commandFiles) {
-			try {
-				const filePath = path.join(commandsPath, file);
-				const command = require(filePath);
-
+	const rootPath = process.cwd();
+	const commandFolderPath = path.join(rootPath, 'commands');
+	const commandFiles = fs.readdirSync(commandFolderPath, { recursive: true }).filter((file) => file.endsWith('.js'));
+	for (const file of commandFiles) {
+		try {
+			const filePath = path.join(commandFolderPath, file);
+			const command = require(filePath);
+			
 				if (!('data' in command)) {
-					console.log(`[WARNING] The command at ${filePath} is missing the required "data" property.`);
-					commandsLog.push({ Command: file.split("/").pop().slice(0, -3), Status: "❌" })
-				} else if (!('execute' in command)) {
-					console.log(`[WARNING] The command at ${filePath} is missing the required "execute" property.`);
-					commandsLog.push({ Command: file.split("/").pop().slice(0, -3), Status: "❌" })
-				} else {
-					// Add key-value pair: name of command and actual exported module
-					client.commands.set(command.data.name, command);
-					commandsLog.push({ Command: command.data.name, Status: "✅" })
-				}
-			} catch (error) {
-				console.log(error);
+				console.log(`[WARNING] The command at ${filePath} is missing the required "data" property.`);
 				commandsLog.push({ Command: file.split("/").pop().slice(0, -3), Status: "❌" })
+			} else if (!('execute' in command)) {
+				console.log(`[WARNING] The command at ${filePath} is missing the required "execute" property.`);
+				commandsLog.push({ Command: file.split("/").pop().slice(0, -3), Status: "❌" })
+			} else {
+				// Add key-value pair: name of command and actual exported module
+				client.commands.set(command.data.name, command);
+				commandsLog.push({ Command: command.data.name, Status: "✅" })
 			}
-		} 
+		} catch (error) {
+			console.log(error);
+			commandsLog.push({ Command: file.split("/").pop().slice(0, -3), Status: "❌" })
+		}
 	}
 
 	console.table(commandsLog, ["Command", "Status"]);
