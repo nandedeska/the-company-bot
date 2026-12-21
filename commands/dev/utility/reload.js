@@ -17,6 +17,34 @@ async function execute(interaction) {
 
 	const rootPath = process.cwd();
 	const commandFolderPath = path.join(rootPath, 'commands');
+
+	const commandsReloadedLog = new Array();
+	commandsReloadedLog.push(await reloadCommand(commandName, commandFolderPath, interaction));
+
+	if (command?.hasSubcommands) {
+		const subcommandFiles = fs.readdirSync(commandFolderPath, { recursive: true })
+			.filter((file) => path.basename(file).startsWith(`${commandName}_`) && file.endsWith('.js'));
+
+		for (const file of subcommandFiles) {
+			const subcommandFileName = path.basename(file);
+			const subcommandName = subcommandFileName.slice(0, -3);
+
+			commandsReloadedLog.push(await reloadCommand(subcommandName, commandFolderPath, interaction));
+		}
+	}
+
+	let outString = '';
+	for (let i = 0; i < commandsReloadedLog.length; i++) {
+		outString += commandsReloadedLog[i];
+
+		if (i < commandsReloadedLog.length - 1)
+			outString += '\n';
+	}
+
+	await interaction.reply(outString);
+}
+
+async function reloadCommand(commandName, commandFolderPath, interaction) {
 	const commandPath = fs.readdirSync(commandFolderPath, { recursive: true })
 		.find((file) => path.basename(file) === `${commandName}.js`);
 	const filePath = path.join(commandFolderPath, commandPath);
@@ -27,13 +55,17 @@ async function execute(interaction) {
 			.find((file) => path.basename(file) === `${commandName}.js`);
 		const newFilePath = path.join(commandFolderPath, newCommandPath);
 		const newCommand = require(newFilePath);
-		interaction.client.commands.set(newCommand.data.name, newCommand);
-		await interaction.reply(`Command \`${newCommand.data.name}\` was reloaded!`);
+		
+		if (newCommand?.subcommand) {
+			interaction.client.commands.set(newCommand.subcommandName, newCommand);
+			return `Command \`${newCommand.subcommandName}\` was reloaded!`;
+		} else {
+			interaction.client.commands.set(newCommand.data.name, newCommand);
+			return `Command \`${newCommand.data.name}\` was reloaded!`;
+		}
 	} catch (error) {
 		console.error(error);
-		await interaction.reply(
-			`There was an error while reloading a command \`${command.data.name}\`:\n\`${error.message}\``,
-		);
+		return `There was an error while reloading a command \`${commandName}\`:\n\`${error.message}\``;
 	}
 }
 

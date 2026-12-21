@@ -18,7 +18,7 @@ function loadCommands(client) {
 			const filePath = path.join(commandFolderPath, file);
 			const command = require(filePath);
 			
-				if (!('data' in command)) {
+			if (!('data' in command) && !command?.subcommand) {
 				console.log(`[WARNING] The command at ${filePath} is missing the required "data" property.`);
 				commandsLog.push({ Command: file.split("/").pop().slice(0, -3), Status: "❌" })
 			} else if (!('execute' in command)) {
@@ -26,8 +26,13 @@ function loadCommands(client) {
 				commandsLog.push({ Command: file.split("/").pop().slice(0, -3), Status: "❌" })
 			} else {
 				// Add key-value pair: name of command and actual exported module
-				client.commands.set(command.data.name, command);
-				commandsLog.push({ Command: command.data.name, Status: "✅" })
+				if (command?.subcommand) {
+					client.commands.set(command.subcommandName, command);
+					commandsLog.push({ Command: `${command.subcommandName}(subcommand)`, Status: "✅" })
+				} else {
+					client.commands.set(command.data.name, command);
+					commandsLog.push({ Command: command.data.name, Status: "✅" })
+				}
 			}
 		} catch (error) {
 			console.log(error);

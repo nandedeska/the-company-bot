@@ -7,20 +7,19 @@ let devOnlyCommandsCount = 0;
 const rootPath = process.cwd();
 const commandFolderPath = path.join(rootPath, 'commands');
 const commandFiles = fs.readdirSync(commandFolderPath, { recursive: true }).filter((file) => file.endsWith('.js'));
-	// Grab the SlashCommandBuilder#toJSON() output of each command's data for deployment
-	for (const file of commandFiles) {
+// Grab the SlashCommandBuilder#toJSON() output of each command's data for deployment
+for (const file of commandFiles) {
 	const filePath = path.join(commandFolderPath, file);
-		const command = require(filePath);
-		if (!('data' in command)) {
-			console.log(`[WARNING] The command at ${filePath} is missing the required "data" property.`);
-		} else if (!('execute' in command)) {
-			console.log(`[WARNING] The command at ${filePath} is missing the required "execute" property.`);
-		} else if ('devOnly' in command && process.env.BUILD == "PROD") {
-			console.log(`[SKIP] Skipped development-only command at ${filePath}.`);
-			devOnlyCommandsCount++;
-		} else {
-			commands.push(command.data.toJSON());
-		}
+	const command = require(filePath);
+	if (!('data' in command)) {
+		console.log(`[WARNING] The command at ${filePath} is missing the required "data" property.`);
+	} else if (!('execute' in command)) {
+		console.log(`[WARNING] The command at ${filePath} is missing the required "execute" property.`);
+	} else if (command?.devOnly && process.env.BUILD == "PROD") {
+		console.log(`[SKIP] Skipped development-only command at ${filePath}.`);
+		devOnlyCommandsCount++;
+	} else if (command?.subcommand) {
+		commands.push(command.data.toJSON());
 	}
 }
 // Construct and prepare an instance of the REST module
