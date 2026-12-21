@@ -58,7 +58,7 @@ async function reloadCommand(commandName, commandFolderPath, interaction) {
 		
 		if (newCommand?.subcommand) {
 			interaction.client.commands.set(newCommand.subcommandName, newCommand);
-			return `Command \`${newCommand.subcommandName}\` was reloaded!`;
+			return `Subcommand \`${newCommand.subcommandName}\` was reloaded!`;
 		} else {
 			interaction.client.commands.set(newCommand.data.name, newCommand);
 			return `Command \`${newCommand.data.name}\` was reloaded!`;
