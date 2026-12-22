@@ -11,14 +11,14 @@ const commandFiles = fs.readdirSync(commandFolderPath, { recursive: true }).filt
 for (const file of commandFiles) {
 	const filePath = path.join(commandFolderPath, file);
 	const command = require(filePath);
-	if (!('data' in command)) {
+	if (!('data' in command) && !command?.subcommand) {
 		console.log(`[WARNING] The command at ${filePath} is missing the required "data" property.`);
 	} else if (!('execute' in command)) {
 		console.log(`[WARNING] The command at ${filePath} is missing the required "execute" property.`);
 	} else if (command?.devOnly && process.env.BUILD == "PROD") {
 		console.log(`[SKIP] Skipped development-only command at ${filePath}.`);
 		devOnlyCommandsCount++;
-	} else if (command?.subcommand) {
+	} else if (!command?.subcommand) {
 		commands.push(command.data.toJSON());
 	}
 }
