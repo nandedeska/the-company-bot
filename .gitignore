@@ -160,4 +160,5 @@ vite.config.ts.timestamp-*
 .vscode/
 
 .env
+config.json
 database/user/
