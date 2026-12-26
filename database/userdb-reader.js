@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const path = require('node:path');
 
-const userdbPath = path.join(__dirname, '/dev/user.db')
+const userdbPath = path.join(__dirname, `/${process.env.ENV_SPEC_DIR}/user.db`)
 const userdb = new Database(userdbPath, {
 	readonly: true
 });
