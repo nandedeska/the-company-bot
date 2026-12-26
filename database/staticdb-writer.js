@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const path = require('node:path');
 
-const staticdbPath = path.join(__dirname, '/static/dev/static.db')
+const staticdbPath = path.join(__dirname, '/dev/static.db')
 const staticdb = new Database(staticdbPath);
 
 // Prepare database
@@ -13,7 +13,7 @@ staticdb.exec(`
 		cps DECIMAL(65, 6)
 	)	
 `)
-console.log("[READY] staticdb-writer is ready!");
+console.log("staticdb-writer: ready!");
 
 // Close database on client termination
 process.on('SIGINT', closeDatabase);

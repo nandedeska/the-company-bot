@@ -161,4 +161,4 @@ vite.config.ts.timestamp-*
 
 .env
 config.json
-database/user/
+user.db
