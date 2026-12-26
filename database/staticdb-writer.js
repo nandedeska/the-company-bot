@@ -1,7 +1,7 @@
 const Database = require('better-sqlite3');
 const path = require('node:path');
 
-const staticdbPath = path.join(__dirname, '/dev/static.db')
+const staticdbPath = path.join(__dirname, `/${process.env.ENV_SPEC_DIR}/static.db`)
 const staticdb = new Database(staticdbPath);
 
 // Prepare database
