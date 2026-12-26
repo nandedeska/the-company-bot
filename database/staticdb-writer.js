@@ -26,7 +26,7 @@ function createCharacter(character) {
 }
 
 function editCharacterProperty(id, property, value) {
-	const editCharacter = staticdb.prepare(`UPDATE characters ${property} = ? WHERE id = ?`);
+	const editCharacter = staticdb.prepare(`UPDATE characters SET ${property} = ? WHERE id = ?`);
 	editCharacter.run(value, id);
 }
 
