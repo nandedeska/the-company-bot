@@ -1,4 +1,6 @@
-const { Collection, Events, MessageFlags } = require('discord.js');
+const { Events, MessageFlags } = require('discord.js');
+const { getCommandUseTimestamp, cooldownExists } = require('../database/userdb-reader.js');
+const { createCommandUseTimestamp, overrideCommandUseTimestamp } = require('../database/userdb-writer.js');
 
 module.exports = {
 	name: Events.InteractionCreate,
@@ -12,31 +14,27 @@ module.exports = {
 			return;
 		}
 
-		// Handle cooldowns
-		const { cooldowns } = interaction.client;
-
-		if (!cooldowns.has(command.data.name)) {
-			cooldowns.set(command.data.name, new Collection());
-		}
-
 		const now = Date.now();
-		const timestamps = cooldowns.get(command.data.name);
-		const defaultCooldownSeconds = 3;
-		const cooldownAmount = (command.cooldownSeconds ?? defaultCooldownSeconds) * 1_000;
+		const defaultCooldownSeconds = 0;
+		const cooldownInfo = {
+			guildId: interaction.guildId,
+			userId: interaction.user.id,
+			command: command.data.name,
+			useTimestamp: now
+		};
 
-		if (timestamps.has(interaction.user.id)) {
-			const expirationTime = timestamps.get(interaction.user.id) + cooldownAmount;
+		if (cooldownExists(interaction.guildId, interaction.user.id, command.data.name)) {
+			const cooldownAmount = (command.cooldownSeconds ?? defaultCooldownSeconds) * 1_000;
+			const expirationTime = getCommandUseTimestamp(interaction.guildId, interaction.user.id, command.data.name) + cooldownAmount;
 			if (now < expirationTime) {
 				const expiredTimestamp = Math.round(expirationTime / 1_000);
-				return interaction.reply({
-					content: `\`${command.data.name}\` is on cooldown. You can use it again <t:${expiredTimestamp}:R>.`,
-					flags: MessageFlags.Ephemeral,
-				});
+				return interaction.reply(`\`${command.data.name}\` is on cooldown. You can use it again <t:${expiredTimestamp}:R>.`);
+			} else {
+				overrideCommandUseTimestamp(cooldownInfo);
 			}
+		} else {
+			createCommandUseTimestamp(cooldownInfo);
 		}
-
-		timestamps.set(interaction.user.id, now);
-		setTimeout(() => timestamps.delete(interaction.user.id), cooldownAmount);
 		
 		// Execute command
 		try {

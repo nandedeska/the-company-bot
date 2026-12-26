@@ -1,17 +1,17 @@
 const Database = require('better-sqlite3');
 const path = require('node:path');
 
-const staticdbPath = path.join(__dirname, '/static/dev/static.db')
+const staticdbPath = path.join(__dirname, '/dev/static.db')
 const staticdb = new Database(staticdbPath, {
 	readonly: true
 });
 
 // Prepare database
-const row = staticdb.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get('characters');
-if (Boolean(row)) {
-	console.log("[READY] staticdb-reader is ready!");
+const characterRow = staticdb.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get('characters');
+if (Boolean(characterRow)) {
+	console.log("staticdb-reader: table 'characters' is ready!");
 } else {
-	console.log("[WARNING] staticdb-reader cannot read from table 'characters'!");
+	console.log("[WARN] staticdb-reader: cannot read from table 'characters'!");
 }
 
 // Close database on client termination
